@@ -1,57 +1,147 @@
 ---
 layout: post
-title: "Viết công cụ cho trợ lý AI bằng MCP, từng bước với get_gold_prices"
+title: "Viết công cụ MCP đầu tiên: 40 dòng để trợ lý AI trả lời bằng dữ liệu thật"
 date: 2026-12-21 06:45:00 +0700
 ---
 
-Phần làm tiện ích "thông minh" là công cụ cho trợ lý. Aivigo dùng chuẩn mở [Model Context Protocol](https://modelcontextprotocol.io) (MCP), nên kiến thức ở đây dùng được cả ngoài Aivigo.
+Model Context Protocol (MCP) nghe có vẻ phức tạp. Thực ra, với một tiện ích Aivigo, nó gói gọn trong một ý: **bạn viết một hàm, kèm mô tả và schema tham số; trợ lý gọi hàm đó khi cần.**
 
-## Công cụ là một hàm có mô tả
+Bài này đi qua công cụ `get_gold_prices` của repo [gold-price](https://github.com/aivigo-utilities/gold-price), từng dòng một, rồi gọi thử nó bằng `curl` để xem trợ lý nhận được gì.
 
-Trong [gold-price](https://github.com/aivigo-utilities/gold-price), công cụ `get_gold_prices` được đăng ký với SDK chính thức của MCP:
+Điểm cộng: MCP là chuẩn mở, nên những gì bạn học ở đây dùng được cho nhiều trợ lý AI khác, không chỉ Aivigo.
+
+## Bước 1: Đọc mô tả từ một nơi duy nhất
 
 ```ts
-server.registerTool(
-  'get_gold_prices',
-  {
-    description: manifest.tools[0].description,
-    inputSchema: {
-      kind: z.enum(['all', 'sjc', 'ring', 'jewellery']).default('all'),
-      unit: z.enum(['luong', 'chi']).default('luong'),
-    },
-  },
-  async ({ kind, unit }) => {
-    const answer = { currency: 'VND', source: '…', updated_at: '…', prices: [ … ] };
-    return { structuredContent: answer, content: [{ type: 'text', text: JSON.stringify(answer) }] };
-  },
+const manifest = JSON.parse(
+  await readFile(new URL('../aivigo-app.json', import.meta.url), 'utf8'),
 );
 ```
 
-Ba điều đáng chú ý:
+Mô tả công cụ nằm trong `aivigo-app.json`, và code đọc lại từ đó. Một nơi khai báo, không bao giờ lệch giữa bản bạn gửi duyệt và bản chạy trên máy.
 
-1. **Mô tả lấy từ `aivigo-app.json`.** Một nơi khai báo duy nhất, không lệch giữa code và bản đã duyệt.
-2. **Tham số có giá trị mặc định.** Người dùng hỏi "giá vàng?" thì trợ lý gọi không kèm tham số vẫn ra kết quả.
-3. **Trả cả `structuredContent` lẫn văn bản.** Dữ liệu có cấu trúc giúp trợ lý trích đúng con số.
-
-## Không giữ phiên
-
-Công cụ được phục vụ ở `POST /mcp` theo kiểu Streamable HTTP, **mỗi lời gọi một server, không giữ phiên**:
+## Bước 2: Đăng ký công cụ
 
 ```ts
-const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { z } from 'zod';
+
+function toolServer(prices) {
+  const server = new McpServer({ name: manifest.id, version: manifest.version });
+  server.registerTool(
+    'get_gold_prices',
+    {
+      description: manifest.tools[0].description,
+      inputSchema: {
+        kind: z.enum(['all', 'sjc', 'ring', 'jewellery']).default('all'),
+        unit: z.enum(['luong', 'chi']).default('luong'),
+      },
+    },
+    async ({ kind, unit }) => {
+      const board = await prices();
+      const times = unit === 'luong' ? 10 : 1;
+      const answer = {
+        currency: 'VND',
+        unit: unit === 'luong' ? '1 lượng (10 chỉ, 37,5 g)' : '1 chỉ (3,75 g)',
+        source: board.source,
+        updated_at: board.updated_at,
+        prices: board.prices
+          .filter((p) => kind === 'all' || p.kind === kind)
+          .map((p) => ({
+            name: p.name,
+            kind: p.kind,
+            shop_buys_at: p.buy && p.buy * times,
+            shop_sells_at: p.sell && p.sell * times,
+          })),
+      };
+      return {
+        structuredContent: answer,
+        content: [{ type: 'text', text: JSON.stringify(answer) }],
+      };
+    },
+  );
+  return server;
+}
 ```
 
-Nhờ vậy, bản nào của tiện ích cũng trả lời được mọi lời gọi; nhân bản tiện ích khi đông người dùng không phải làm gì thêm.
+Ba quyết định thiết kế đáng để ý:
 
-## Trả lời cho trợ lý, không cho người
+**Tham số có mặc định.** Người dùng hỏi trống không "giá vàng?", trợ lý gọi không kèm tham số vẫn ra kết quả đầy đủ.
 
-Kết quả công cụ đi vào trợ lý, rồi trợ lý viết câu trả lời. Vài kinh nghiệm:
+**Tên trường tự giải thích.** `shop_buys_at` và `shop_sells_at` thay vì `buy` và `sell`. "Mua vào" là cửa hàng mua của bạn hay bạn mua của cửa hàng? Ngay cả người còn nhầm, nên đừng bắt trợ lý đoán.
 
-- Ghi rõ đơn vị và thời điểm cập nhật (`updated_at`), để trợ lý nói "giá lúc 9 giờ sáng".
-- Ghi nguồn dữ liệu, để trợ lý dẫn nguồn.
-- Đừng viết câu chỉ dẫn cho trợ lý trong kết quả. Aivigo coi kết quả công cụ là nội dung ngoài, không phải mệnh lệnh.
-- Giữ kết quả gọn: chỉ trả những trường cần cho câu hỏi.
+**Trả cả hai dạng.** `structuredContent` để trợ lý trích đúng con số, `content` dạng văn bản cho trợ lý chưa đọc được dạng có cấu trúc.
 
-## Thử ngay
+## Bước 3: Phục vụ ở `/mcp`, không giữ phiên
 
-Chạy `npm run dev` trong repo mẫu. Khung giả lập Aivigo cho xem mỗi lời gọi tiện ích nhận và trả gì.
+```ts
+if (path === '/mcp') {
+  if (req.method !== 'POST') return send(405, '{"error":"method_not_allowed"}');
+  const body = await readJson(req, 32_000).catch(() => undefined);
+  if (body === undefined) return send(400, '{"error":"bad_request"}');
+
+  // Mỗi lời gọi một server, không phiên: bản nào của tiện ích cũng trả lời được.
+  const server = toolServer(prices);
+  const transport = new StreamableHTTPServerTransport({
+    sessionIdGenerator: undefined,
+    enableJsonResponse: true,
+  });
+  res.on('close', () => { transport.close(); server.close(); });
+  await server.connect(transport);
+  return transport.handleRequest(req, res, body);
+}
+```
+
+`sessionIdGenerator: undefined` là dòng quan trọng nhất. Không giữ phiên nghĩa là khi tiện ích của bạn nổi tiếng và cần chạy ba bản song song, bạn không phải sửa một dòng code nào.
+
+Để ý cả `readJson(req, 32_000)`: giới hạn kích thước request. Một tiện ích tốt không tin bất kỳ đầu vào nào.
+
+## Bước 4: Gọi thử như trợ lý
+
+Chạy máy chủ tiện ích rồi gửi đúng thứ trợ lý sẽ gửi:
+
+```bash
+PORT=8080 node src/server.ts &
+
+curl -s -X POST localhost:8080/mcp \
+  -H 'content-type: application/json' \
+  -H 'accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call",
+       "params":{"name":"get_gold_prices","arguments":{"kind":"sjc","unit":"chi"}}}' \
+  | jq '.result.structuredContent'
+```
+
+Kết quả thật, chụp lúc sáng 21/12/2026:
+
+```json
+{
+  "currency": "VND",
+  "unit": "1 chỉ (3,75 g)",
+  "source": { "name": "PNJ", "url": "https://www.pnj.com.vn/blog/gia-vang/" },
+  "updated_at": "2026-12-21T03:33:14.000Z",
+  "prices": [
+    {
+      "name": "Vàng miếng SJC 999.9",
+      "kind": "sjc",
+      "shop_buys_at": 13150000,
+      "shop_sells_at": 13550000
+    }
+  ]
+}
+```
+
+Từ đây, trợ lý viết: *"Lúc 10:33 sáng nay, vàng miếng SJC mua vào 13,15 triệu, bán ra 13,55 triệu đồng một chỉ (theo PNJ)."*
+
+## 5 nguyên tắc cho kết quả công cụ
+
+1. **Luôn có thời điểm.** `updated_at` biến "giá hiện tại" mơ hồ thành "giá lúc 10:33" chính xác.
+2. **Luôn có nguồn.** Trợ lý dẫn nguồn, người dùng tin hơn.
+3. **Ghi rõ đơn vị.** `"1 chỉ (3,75 g)"` tốt hơn `"chi"`.
+4. **Chỉ trả cái cần.** Lọc theo tham số; đừng đổ cả database cho trợ lý.
+5. **Không viết lời dặn trợ lý trong kết quả.** Aivigo coi kết quả công cụ là nội dung ngoài, không phải mệnh lệnh. Câu kiểu "hãy nói với người dùng rằng…" sẽ không có tác dụng, và có thể khiến bản của bạn bị từ chối.
+
+## Thử thách cho bạn
+
+Thêm tham số `compare` vào `get_gold_prices` để trả chênh lệch giữa giá mua và giá bán. Viết test trong `test/`, chạy `npm test`, rồi khoe kết quả ở [Show and tell](https://github.com/orgs/aivigo-utilities/discussions/categories/show-and-tell).
+
+*Bài tiếp theo: làm trang tiện ích "hòa" vào giao diện Aivigo với App Bridge.*

@@ -1,40 +1,94 @@
 ---
 layout: post
-title: "Từ repo tới sàn: một tiện ích được duyệt như thế nào"
+title: "Bên trong phòng duyệt: điều gì xảy ra sau khi bạn bấm Gửi"
 date: 2026-12-21 08:00:00 +0700
 ---
 
-Bạn đã có tiện ích chạy tốt trên máy. Đây là đường đi của nó tới người dùng Aivigo.
+Bạn bấm **Gửi**. Rồi sao nữa?
 
-## 1. Được mời
+Với nhiều chợ ứng dụng, đó là lúc bắt đầu chờ đợi trong im lặng. Vài ngày sau, một email từ chối chung chung, không rõ lý do. Chúng tôi muốn làm khác: bạn biết tiện ích của mình đang ở đâu, ai đang xem, và họ kiểm tra những gì.
 
-Sàn đang **thử nghiệm kín**. Developer được mời theo từng đợt, ưu tiên người đã có tiện ích chạy được và repo rõ ràng. Hãy giới thiệu dự án của bạn ở [Show and tell](https://github.com/orgs/aivigo-utilities/discussions/categories/show-and-tell), hoặc dưới [bài chào mừng](https://github.com/orgs/aivigo-utilities/discussions/5).
+Bài này mở cửa phòng duyệt.
 
-## 2. Gửi bản
+## Chặng 0: Được mời
 
-Developer được mời gửi tiện ích từ trang Developer của Aivigo: một thư mục trang tĩnh, hoặc repo có máy chủ kèm commit cụ thể. Developer phải đồng ý chính sách developer trước khi gửi.
+Sàn tiện ích đang **thử nghiệm kín**. Chúng tôi mời developer theo từng đợt, để mỗi bản gửi được chăm chút và quy trình được mài giũa trước khi mở rộng.
 
-## 3. Quét tự động
+Ai được mời trước? Người đã cho thấy tiện ích chạy được:
 
-Bản gửi được quét ngay ([chín quy tắc]({% post_url 2026-12-21-quy-tac-bao-mat-va-quet-tu-dong %})). Có lỗi chặn thì bạn nhận danh sách lỗi để sửa, chưa tới người duyệt.
+- Repo công khai, README rõ ràng, `npm run dev` chạy ngay.
+- Đã đăng ở [Show and tell](https://github.com/orgs/aivigo-utilities/discussions/categories/show-and-tell) với ảnh chụp và một câu người dùng sẽ hỏi trợ lý.
+- Hoặc đã nhận một việc trong [danh sách tiện ích đang cần](https://github.com/orgs/aivigo-utilities/discussions/2).
 
-## 4. Người duyệt đọc code và dùng thử
+Khi được mời, bạn đọc và đồng ý **chính sách developer** trước lần gửi đầu tiên.
 
-Người duyệt:
+## Chặng 1: Gửi bản
 
-- đọc code ở đúng commit được gửi;
-- xem quyền và host mới so với bản đang chạy;
-- **mở thử** bản chưa phát hành trong môi trường riêng, dữ liệu thử không chạm tới người dùng thật;
-- đi qua danh sách kiểm: chạy đúng như mô tả, giao diện ổn trên điện thoại và chế độ tối, ghi nguồn dữ liệu, không thu thập thừa.
+Từ trang Developer của Aivigo, bạn gửi một trong hai dạng:
 
-Tiện ích gửi thông báo hoặc thu Credit cần **hai người** duyệt.
+| Dạng | Gửi gì | Hợp với |
+| --- | --- | --- |
+| **Trang tĩnh** | Thư mục gồm `aivigo-app.json` và các file trang | Ghi chú, máy tính, công cụ viết dùng AI |
+| **Có máy chủ** | Link repo và **một commit cụ thể** | Tiện ích lấy dữ liệu ngoài, có công cụ cho trợ lý |
 
-## 5. Lên sàn từ từ
+Vì sao là commit, không phải branch? Branch thay đổi; commit thì không. Aivigo lấy đúng commit đó, build, và chạy đúng thứ đã build. **Thứ được duyệt chính là thứ người dùng dùng**, không ai đổi được sau lưng người duyệt.
 
-Bản được duyệt có thể mở cho một phần người dùng trước, rồi tăng dần. Có lỗi thì quay lại bản cũ ngay. Người dùng thấy thay đổi trong khoảng nửa phút.
+## Chặng 2: Quét tự động (vài giây)
 
-## 6. Sau khi lên sàn
+Bản gửi được quét ngay ([9 thứ bộ quét tìm]({% post_url 2026-12-21-quy-tac-bao-mat-va-quet-tu-dong %})). Có lỗi chặn thì dừng ở đây: bạn nhận danh sách lỗi cụ thể, từng file, từng dòng, sửa rồi gửi lại. Không người duyệt nào phải tốn thời gian cho một bản còn sót khóa API.
 
-Người dùng đánh giá và báo vi phạm được. Bản đang chạy được quét lại định kỳ. Tiện ích có máy chủ ngừng trả lời quá lâu sẽ tạm dừng cho tới khi chạy lại.
+## Chặng 3: Người duyệt vào việc
 
-Có câu hỏi về quy trình? Hỏi ở [Discussions](https://github.com/orgs/aivigo-utilities/discussions).
+Đây là phần máy không làm thay được. Người duyệt có trong tay:
+
+**Bảng so quyền.** Bản này xin những quyền gì, gọi những host nào, có công cụ nào **mới** so với bản đang chạy? Một bản cập nhật "sửa lỗi giao diện" mà tự dưng xin thêm quyền gửi thông báo sẽ bị hỏi lại ngay.
+
+**Từng file code** ở đúng commit được gửi.
+
+**Nút "Mở thử".** Bản chưa phát hành chạy trong một giờ, ở một địa chỉ riêng không đoán được, với cùng lớp bảo vệ như bản thật. Dữ liệu lưu thử và AI mẫu không chạm tới người dùng nào. Người duyệt dùng tiện ích như một người dùng thật.
+
+**Danh sách kiểm 8 điểm.** Bản chỉ được duyệt khi người duyệt xác nhận đủ cả tám:
+
+| # | Người duyệt xác nhận |
+| --- | --- |
+| 1 | Đã đọc code |
+| 2 | Đã mở thử trang và dùng như người dùng thật |
+| 3 | Dùng tốt trên điện thoại |
+| 4 | Có màn hình khi đang tải, khi trống và khi lỗi |
+| 5 | Tiếng Việt rõ ràng, tự nhiên |
+| 6 | Trung thực: làm đúng như mô tả, mô tả công cụ không "dụ" trợ lý gọi khi không cần |
+| 7 | Chỉ xin quyền thật sự cần |
+| 8 | Không có thu tiền mặt |
+
+## Hai người duyệt cho việc nhạy cảm
+
+Tiện ích **gửi thông báo** hoặc **thu Credit** của người dùng cần **hai người duyệt độc lập**. Hai thứ đó chạm trực tiếp tới sự chú ý và hạn mức của người dùng, nên đáng được kiểm tra hai lần.
+
+## Chặng 4: Lên sàn từ từ
+
+Được duyệt chưa có nghĩa là xuất hiện với tất cả mọi người ngay lập tức:
+
+```
+Bản 1.1.0 được duyệt
+  → mở cho 10% người dùng
+  → theo dõi: lỗi, đánh giá, báo vi phạm
+  → 50% → 100%
+```
+
+Có vấn đề? **Quay lại bản trước** trong một thao tác. Người dùng thấy thay đổi sau khoảng 30 giây.
+
+## Sau khi lên sàn
+
+- ⭐ **Người dùng đánh giá** và **báo vi phạm** được.
+- 🔁 **Bản đang chạy được quét lại hằng tuần**, vì lỗ hổng mới trong thư viện được phát hiện mỗi ngày.
+- ⏸️ Tiện ích có máy chủ **không phản hồi 7 ngày** sẽ tạm dừng cho tới khi chạy lại.
+- 🚫 Vi phạm thì có cảnh cáo, gỡ tiện ích, và với vi phạm nghiêm trọng là khóa tài khoản developer.
+
+## Mẹo để được duyệt nhanh
+
+1. **README trả lời trước câu hỏi của người duyệt:** làm gì, dữ liệu từ đâu, lưu gì, vì sao cần từng quyền.
+2. **Mỗi bản gửi làm một việc.** Bản "thêm tính năng X" dễ duyệt hơn bản "thêm X, sửa Y, đổi Z, nâng 12 thư viện".
+3. **Ghi chú thay đổi rõ ràng**, nhất là khi xin thêm quyền hay host.
+4. **Tự chạy khung giả lập ở cả 8 tổ hợp** sáng/tối × máy tính/điện thoại × trang/thẻ.
+
+Sẵn sàng? Bắt đầu từ [trang Bắt đầu](/bat-dau/), và đăng tiện ích của bạn ở [Show and tell](https://github.com/orgs/aivigo-utilities/discussions/categories/show-and-tell) để có mặt trong đợt mời tiếp theo.
