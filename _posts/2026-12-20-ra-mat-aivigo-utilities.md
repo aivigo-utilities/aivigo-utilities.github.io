@@ -10,6 +10,7 @@ Vài giây sau, trợ lý trả lời bằng **giá mua vào, bán ra cập nh�
 Thứ tạo ra câu trả lời đó không phải mô hình AI. Đó là một **tiện ích**: vài trăm dòng TypeScript lấy giá mới nhất và đưa cho trợ lý. Và từ hôm nay, bạn cũng viết được những tiện ích như vậy.
 
 ![Tiện ích Giá vàng hiện thành thẻ trong chat](/assets/img/gia-vang-the-chat.jpg)
+
 *Tiện ích Giá vàng ở dạng thẻ trong chat, chụp từ khung giả lập Aivigo ngày 21/12/2026.*
 
 ## Aivigo Utilities là gì

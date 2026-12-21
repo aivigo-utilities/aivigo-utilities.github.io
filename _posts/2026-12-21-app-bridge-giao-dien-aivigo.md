@@ -9,6 +9,7 @@ Người dùng bật chế độ tối lúc 11 giờ đêm, mở tiện ích c�
 Đó là khoảnh khắc người dùng quyết định tiện ích của bạn "không chuyên nghiệp". Tin tốt: tránh nó chỉ mất 5 dòng code, nhờ **App Bridge**, một script nhỏ giúp trang của bạn biết mình đang ở đâu và nói chuyện được với Aivigo.
 
 ![Cùng một trang ở chế độ tối, cỡ điện thoại](/assets/img/gia-vang-toi-dien-thoai.jpg)
+
 *Giá vàng tự đổi sang tối và xếp lại cho màn hình 375px.*
 
 ## Nạp bridge và bộ màu
