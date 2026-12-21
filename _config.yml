@@ -2,3 +2,6 @@ title: Aivigo Utilities
 description: Blog cộng đồng phát triển tiện ích Aivigo
 theme: minima
 lang: vi
+timezone: Asia/Ho_Chi_Minh
+exclude:
+  - README.md
