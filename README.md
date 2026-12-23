@@ -23,6 +23,7 @@ Blog chạy bằng [GitHub Pages](https://pages.github.com/) với Jekyll và gi
 | --- | --- |
 | [Trang chủ](https://aivigo-utilities.github.io/) | Danh sách bài viết |
 | [Bắt đầu](https://aivigo-utilities.github.io/bat-dau/) | Mọi thứ cần để làm tiện ích đầu tiên |
+| [Hướng dẫn](https://aivigo-utilities.github.io/huong-dan/) | Từng bước, tham chiếu đầy đủ và các lỗi hay gặp |
 | [Bài viết](https://aivigo-utilities.github.io/) | Giới thiệu, hướng dẫn kỹ thuật, quy trình duyệt, kinh nghiệm chọn nguồn dữ liệu |
 | [Feed](https://aivigo-utilities.github.io/feed.xml) | RSS/Atom để theo dõi bài mới |
 
@@ -100,6 +101,7 @@ Lần chạy đầu mất vài phút để tải image. Thư mục `_site/` sinh
 _config.yml           tên, mô tả, giao diện, ngôn ngữ của blog
 index.md              trang chủ
 bat-dau.md            trang Bắt đầu (/bat-dau/)
+huong-dan.md          trang Hướng dẫn (/huong-dan/)
 _posts/               bài viết, mỗi bài một file YYYY-MM-DD-ten-bai.md
 _includes/header.html phần đầu trang có logo Aivigo (bản sửa từ minima 2.5.1)
 assets/main.scss      CSS thêm cho minima

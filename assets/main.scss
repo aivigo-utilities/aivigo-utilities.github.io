@@ -32,3 +32,21 @@
     line-height: 54px;
   }
 }
+
+// On a phone, wide tables scroll on their own and long names wrap, instead of making the whole page wider.
+@media screen and (max-width: 800px) {
+  .post-content table {
+    display: block;
+    overflow-x: auto;
+  }
+  .post-content td {
+    min-width: 6rem;
+    vertical-align: top;
+  }
+  .post-content td:last-child {
+    min-width: 14rem;
+  }
+  .post-content :not(pre) > code {
+    overflow-wrap: anywhere;
+  }
+}
