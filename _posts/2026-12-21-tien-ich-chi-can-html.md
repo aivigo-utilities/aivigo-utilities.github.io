@@ -31,6 +31,7 @@ Không `package.json`. Không `Dockerfile`. Không máy chủ.
   },
   "category": "work",
   "icon": "book",
+  "developer": { "name": "Tên của bạn", "support_url": "https://example.com/support" },
   "page": { "mobile": true },
   "scopes": ["session", "storage", "ai.user_quota"],
   "credits": { "daily_user_tokens": 5000 }
@@ -123,9 +124,9 @@ function say(err) {
 
 ## Khi nào chọn trang tĩnh, khi nào cần máy chủ?
 
-| Chọn trang tĩnh khi… | Chọn có máy chủ khi… |
+| Chọn trang tĩnh khi… | Cần máy chủ (sắp có) khi… |
 | --- | --- |
-| Dữ liệu là của riêng người dùng (ghi chú, việc cần làm, nhật ký) | Cần dữ liệu từ nguồn ngoài (giá, thời tiết, tỷ giá) |
+| Dữ liệu là của riêng người dùng (ghi chú, việc cần làm, nhật ký) | Nguồn dữ liệu cần khóa bí mật, hoặc không cho trình duyệt gọi thẳng |
 | Tính toán chạy được trên trình duyệt (máy tính lương, đổi đơn vị) | Muốn trợ lý gọi công cụ trong chat |
 | Cần AI để viết, tóm tắt, phân loại | Cần chạy định kỳ hoặc xử lý nặng |
 | Muốn ra mắt trong một buổi tối | Muốn kiểm soát hoàn toàn logic phía sau |
@@ -138,6 +139,16 @@ function say(err) {
 4. **Kế hoạch tuần:** liệt kê việc, AI xếp lịch theo độ ưu tiên.
 5. **Máy tính lương net:** không cần AI, chỉ cần tính đúng thuế và bảo hiểm.
 
-Mã nguồn đầy đủ của "Ghi chú nhanh" và lệnh `aivigo-app` (`init` tạo khung, `check` tự quét, `submit` gửi bản) sẽ lên một repo công khai trong org. Theo dõi blog để biết ngày phát hành.
+## Chạy thử ngay
+
+Mã nguồn đầy đủ của "Ghi chú nhanh" và lệnh `aivigo-app` nằm trong [app-sdk](https://github.com/aivigo-utilities/app-sdk). Cần Node.js 20 trở lên và Git:
+
+```bash
+git clone https://github.com/aivigo-utilities/app-sdk.git
+node app-sdk/cli/aivigo-app.mjs init tien-ich-cua-toi
+node app-sdk/cli/aivigo-app.mjs dev tien-ich-cua-toi
+```
+
+Mở `http://localhost:4000`. Không cần tài khoản hay khóa; AI trong khung giả lập chỉ trả lời mẫu. Làm tiếp theo [Hướng dẫn đầy đủ](/huong-dan/).
 
 Đã chọn được ý tưởng? Đăng ở [Ideas](https://github.com/orgs/aivigo-utilities/discussions/2) để giữ chỗ.

@@ -1,16 +1,18 @@
 ---
 layout: post
-title: "Ba tiện ích, ba bài học: đọc code Giá vàng, Thời tiết và Tử vi"
+title: "Ba tiện ích, ba bài học: bên trong Giá vàng, Thời tiết và Tử vi"
 date: 2026-12-21 06:15:00 +0700
 ---
 
-Cách nhanh nhất để học viết tiện ích không phải đọc tài liệu, mà là đọc một tiện ích đang chạy. Chúng tôi đã mở mã nguồn ba tiện ích, chọn có chủ đích để mỗi cái dạy một điều khác nhau:
+> **Cập nhật 23/12/2026:** Aivigo đang nhận **trang tĩnh** trước; tiện ích có máy chủ và công cụ cho trợ lý là phần **sắp có**. Mã nguồn Giá vàng, Thời tiết và Tử vi chưa công khai. Bài này kể cách chúng được làm; muốn có code chạy ngay, dùng tiện ích mẫu trong [app-sdk](https://github.com/aivigo-utilities/app-sdk).
+
+Cách nhanh nhất để học viết tiện ích không phải đọc tài liệu, mà là xem một tiện ích thật được làm thế nào. Dưới đây là ba tiện ích của Aivigo, mỗi cái dạy một điều khác nhau:
 
 - **Giá vàng:** lấy dữ liệu từ nguồn ngoài mà không làm sập nguồn đó.
 - **Thời tiết:** công cụ có tham số, và trợ lý biết hỏi lại khi thiếu.
 - **Tử vi:** tiện ích không cần Internet, chỉ cần tính đúng.
 
-Cả ba có chung một bố cục, nên đọc xong một cái là đọc được cả ba.
+Cả ba có chung một bố cục.
 
 ## Bố cục chung
 
@@ -28,7 +30,7 @@ Phụ thuộc chỉ có hai gói: SDK chính thức của [Model Context Protoco
 
 ## Bài học 1 — Giá vàng: tôn trọng nguồn dữ liệu
 
-[gold-price](https://github.com/aivigo-utilities/gold-price) lấy bảng giá công khai từ PNJ. Điểm đáng học nằm ở `src/prices.ts`:
+Giá vàng lấy bảng giá công khai từ PNJ. Điểm đáng học nằm ở `src/prices.ts`:
 
 - **Lưu tạm 10 phút.** Một nghìn người hỏi trong một phút chỉ tạo một lần gọi nguồn.
 - **Giữ bản gần nhất khi nguồn lỗi.** Người dùng thấy giá của 15 phút trước, kèm giờ cập nhật, thay vì trang trắng.
@@ -40,7 +42,7 @@ Trang cũng làm tốt việc của nó: đổi đơn vị lượng/chỉ, hai t
 
 ## Bài học 2 — Thời tiết: dạy trợ lý hỏi lại
 
-[weather](https://github.com/aivigo-utilities/weather) dự báo hiện tại và 7 ngày tới cho các tỉnh, thành Việt Nam, lấy từ dịch vụ thời tiết của Na Uy (MET Norway). Hãy để ý mô tả công cụ `get_weather`:
+Tiện ích này dự báo hiện tại và 7 ngày tới cho các tỉnh, thành Việt Nam, lấy từ dịch vụ thời tiết của Na Uy (MET Norway). Hãy để ý mô tả công cụ `get_weather`:
 
 > *"…Use it when the user asks about the weather or rain in Vietnam. Ask which city if the user has not said."*
 
@@ -50,25 +52,24 @@ Tiện ích này cũng khai báo đúng một host trong `egress`: `api.met.no`.
 
 ## Bài học 3 — Tử vi: không Internet vẫn hữu ích
 
-[horoscope](https://github.com/aivigo-utilities/horoscope) không có `egress` nào. Mọi thứ được tính ngay trong code: ngày âm lịch, Can Chi của ngày, tháng, năm, ngày và giờ hoàng đạo, tuổi hợp hay xung.
+Tử vi không có `egress` nào. Mọi thứ được tính ngay trong code: ngày âm lịch, Can Chi của ngày, tháng, năm, ngày và giờ hoàng đạo, tuổi hợp hay xung.
 
 Không phụ thuộc nguồn ngoài nghĩa là không bao giờ "nguồn lỗi", không vướng điều khoản dữ liệu, phản hồi tức thì. Nếu bạn đang tìm ý tưởng đầu tay, **tiện ích tính toán** (lương net, lãi vay, đổi đơn vị) là lựa chọn an toàn nhất.
 
 Mô tả công cụ `get_day` cũng có một chi tiết đáng học: *"Folk belief, for reference only."* Trợ lý nhờ đó trình bày kết quả như tham khảo, không như lời phán.
 
-## Chạy cả ba trong 3 phút
-
-```bash
-for r in gold-price weather horoscope; do
-  git clone -q https://github.com/aivigo-utilities/$r.git
-done
-cd horoscope && npm ci --ignore-scripts && npm run dev
-```
-
-Thử đổi "Nơi mở" sang **Thẻ trong chat** và "Chiều rộng" sang **Điện thoại** trong khung giả lập để thấy cùng một trang thích nghi ra sao.
-
 ## Đến lượt bạn
 
-- 🐛 **Tìm thấy lỗi?** Mở issue ở repo tương ứng.
-- ✨ **Muốn thêm tính năng?** Giá vàng thế giới vẫn đang thiếu vì chưa có nguồn phù hợp. Biết nguồn tốt, hãy đề xuất.
-- 🛒 **Muốn viết từ đầu?** [deal-hunter](https://github.com/aivigo-utilities/deal-hunter) mới có README và đang chờ người nhận. Bình luận "Mình nhận" ở [danh sách tiện ích đang cần](https://github.com/orgs/aivigo-utilities/discussions/2).
+Tiện ích tính toán như Tử vi làm được ngay ở dạng trang tĩnh, không cần máy chủ:
+
+```bash
+git clone https://github.com/aivigo-utilities/app-sdk.git
+node app-sdk/cli/aivigo-app.mjs init tien-ich-cua-toi
+node app-sdk/cli/aivigo-app.mjs dev tien-ich-cua-toi
+```
+
+Mở `http://localhost:4000`, đổi "Nơi mở" sang **Thẻ trong chat** và bật khung điện thoại để thấy cùng một trang thích nghi ra sao.
+
+- 📖 **Làm từng bước:** [Hướng dẫn làm tiện ích Aivigo](/huong-dan/).
+- ✨ **Biết nguồn giá vàng thế giới có điều khoản rõ ràng?** Đề xuất ở [Ideas](https://github.com/orgs/aivigo-utilities/discussions/categories/ideas).
+- 🛒 **Cần ý tưởng?** Xem [danh sách tiện ích đang cần](https://github.com/orgs/aivigo-utilities/discussions/2).

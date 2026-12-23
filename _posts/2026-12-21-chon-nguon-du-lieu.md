@@ -4,6 +4,8 @@ title: "Code hay đến mấy cũng bị từ chối nếu dữ liệu lấy sai
 date: 2026-12-21 08:15:00 +0700
 ---
 
+> **Cập nhật 23/12/2026:** Aivigo đang nhận **trang tĩnh** trước; tiện ích có máy chủ và công cụ cho trợ lý là phần **sắp có**. Mã nguồn Giá vàng, Thời tiết và Tử vi chưa công khai. Trang tĩnh gọi được API ngoài từ trình duyệt: khai host trong `csp.connect` thay cho `egress`.
+
 Hãy hình dung một tiện ích tỷ giá chạy mượt, giao diện đẹp, test xanh hết, nhưng bị từ chối chỉ sau 5 phút duyệt.
 
 Lý do: dữ liệu được cào từ trang web của một ngân hàng mà điều khoản ghi rõ *cấm sao chép tự động*. Nếu tiện ích lên sàn, Aivigo và chính developer đều có thể gặp rắc rối pháp lý, và một ngày đẹp trời ngân hàng chặn địa chỉ, tiện ích chết đứng trước hàng nghìn người dùng.
@@ -24,7 +26,7 @@ Nếu có, ghi ở **ba nơi**: trên trang tiện ích, trong kết quả công
 
 **3. Nguồn muốn bạn gọi thế nào?**
 
-Nhiều nguồn có quy tắc riêng: giới hạn số lần gọi, yêu cầu gửi `User-Agent` có thông tin liên hệ, hoặc dùng cache theo header. Ví dụ, dịch vụ thời tiết của Na Uy (MET Norway), nguồn của tiện ích [weather](https://github.com/aivigo-utilities/weather), yêu cầu mỗi ứng dụng tự giới thiệu và chặn ai gọi quá dày.
+Nhiều nguồn có quy tắc riêng: giới hạn số lần gọi, yêu cầu gửi `User-Agent` có thông tin liên hệ, hoặc dùng cache theo header. Ví dụ, dịch vụ thời tiết của Na Uy (MET Norway), nguồn của tiện ích Thời tiết, yêu cầu mỗi ứng dụng tự giới thiệu và chặn ai gọi quá dày.
 
 ## Thang đo nguồn dữ liệu
 
@@ -36,11 +38,11 @@ Nhiều nguồn có quy tắc riêng: giới hạn số lần gọi, yêu cầu 
 | 🟡 Cẩn thận | Dữ liệu công khai trên trang của doanh nghiệp | Bảng giá vàng | Cần xác nhận được phép dùng |
 | 🔴 Không | Cào trang web trái điều khoản, API không chính thức "lụm" được | | Bị từ chối |
 
-Tiện ích [horoscope](https://github.com/aivigo-utilities/horoscope) nằm ở mức đầu: không có nguồn ngoài nào. Nếu đây là tiện ích đầu tay của bạn, hãy bắt đầu ở đó.
+Tiện ích Tử vi nằm ở mức đầu: không có nguồn ngoài nào. Nếu đây là tiện ích đầu tay của bạn, hãy bắt đầu ở đó.
 
 ## Lưu tạm: tốt cho người dùng, tốt cho nguồn
 
-Một nghìn người hỏi giá vàng trong một phút không có nghĩa phải gọi nguồn một nghìn lần. Đây là phần lưu tạm trong `src/prices.ts` của [gold-price](https://github.com/aivigo-utilities/gold-price), nguyên văn:
+Một nghìn người hỏi giá vàng trong một phút không có nghĩa phải gọi nguồn một nghìn lần. Đây là phần lưu tạm của tiện ích Giá vàng, nguyên văn:
 
 ```ts
 export function createPrices(load = download, now = Date.now) {

@@ -4,9 +4,11 @@ title: "Viết công cụ MCP đầu tiên: 40 dòng để trợ lý AI trả l�
 date: 2026-12-21 06:45:00 +0700
 ---
 
+> **Cập nhật 23/12/2026:** Aivigo đang nhận **trang tĩnh** trước; tiện ích có máy chủ và công cụ cho trợ lý là phần **sắp có**. Mã nguồn Giá vàng, Thời tiết và Tử vi chưa công khai. Đọc bài này để chuẩn bị; muốn gửi tiện ích ngay, bắt đầu với [trang tĩnh]({% post_url 2026-12-21-tien-ich-chi-can-html %}).
+
 Model Context Protocol (MCP) nghe có vẻ phức tạp. Thực ra, với một tiện ích Aivigo, nó gói gọn trong một ý: **bạn viết một hàm, kèm mô tả và schema tham số; trợ lý gọi hàm đó khi cần.**
 
-Bài này đi qua công cụ `get_gold_prices` của repo [gold-price](https://github.com/aivigo-utilities/gold-price), từng dòng một, rồi gọi thử nó bằng `curl` để xem trợ lý nhận được gì.
+Bài này đi qua công cụ `get_gold_prices` của tiện ích Giá vàng, từng dòng một, rồi gọi thử nó bằng `curl` để xem trợ lý nhận được gì.
 
 Điểm cộng: MCP là chuẩn mở, nên những gì bạn học ở đây dùng được cho nhiều trợ lý AI khác, không chỉ Aivigo.
 
@@ -142,6 +144,6 @@ Từ đây, trợ lý viết: *"Lúc 10:33 sáng nay, vàng miếng SJC mua vào
 
 ## Thử thách cho bạn
 
-Thêm tham số `compare` vào `get_gold_prices` để trả chênh lệch giữa giá mua và giá bán. Viết test trong `test/`, chạy `npm test`, rồi khoe kết quả ở [Show and tell](https://github.com/orgs/aivigo-utilities/discussions/categories/show-and-tell).
+Viết một công cụ nhỏ theo bốn bước trên, ví dụ `convert_unit` đổi lượng, chỉ, gam. Gọi thử bằng `curl`, rồi khoe kết quả ở [Show and tell](https://github.com/orgs/aivigo-utilities/discussions/categories/show-and-tell).
 
 *Bài tiếp theo: làm trang tiện ích "hòa" vào giao diện Aivigo với App Bridge.*

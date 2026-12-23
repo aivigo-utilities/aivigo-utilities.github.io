@@ -4,11 +4,13 @@ title: "Tiện ích của bạn sẽ không bao giờ biết người dùng là 
 date: 2026-12-21 07:30:00 +0700
 ---
 
+> **Cập nhật 23/12/2026:** Aivigo đang nhận **trang tĩnh** trước; tiện ích có máy chủ và công cụ cho trợ lý là phần **sắp có**. Phần về công cụ, máy chủ và `notify.send` bên dưới để bạn chuẩn bị. Mẫu gửi token đã sửa: token nằm trong thân yêu cầu.
+
 Hãy đặt mình vào vị trí người dùng. Bạn thấy một tiện ích "Tính lương net" do một developer lạ làm. Bạn sẽ nhập lương thật vào chứ? Nếu tiện ích đó biết tên bạn, email bạn, công ty bạn thì sao?
 
 Phần lớn người dùng sẽ đóng tab. Và đó là lý do số một khiến tiện ích của bên thứ ba không ai dùng: **không phải vì chúng dở, mà vì người dùng không dám tin.**
 
-Aivigo giải bài toán này từ gốc: tiện ích của bạn **không thể** biết người dùng là ai, kể cả khi bạn muốn. Nghe như một hạn chế, nhưng thực ra đó là lợi thế lớn nhất của bạn.
+Aivigo giải bài toán này từ gốc: tiện ích của bạn **không thể** biết người dùng là ai, kể cả khi bạn muốn. Thứ duy nhất có thể xin là tên hiển thị, và người dùng phải đồng ý. Nghe như một hạn chế, nhưng thực ra đó là lợi thế lớn nhất của bạn.
 
 ## Khi trợ lý gọi công cụ: chỉ có tham số
 
@@ -60,10 +62,14 @@ Tiện ích có máy chủ riêng đôi khi cần chắc rằng request đến t
 ```js
 // Trên trang
 const { token } = await aivigo.getSessionToken();
-await fetch('/api/my-data', { headers: { authorization: `Bearer ${token}` } });
+await fetch('api/my-data', {
+  method: 'POST',
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify({ token }),
+});
 ```
 
-Token được ký bằng ES256, **sống 5 phút**, chứa mã riêng của người dùng cho tiện ích của bạn. Máy chủ của bạn kiểm chữ ký bằng khóa công khai Aivigo công bố. Ba quy tắc:
+Token được ký bằng ES256, **sống 5 phút**, chứa mã riêng của người dùng cho tiện ích của bạn. Máy chủ của bạn kiểm chữ ký bằng khóa công khai Aivigo công bố. Header `authorization` không được chuyển tới máy chủ, nên gửi token trong thân yêu cầu. Ba quy tắc:
 
 - Xin token mới cho mỗi lần dùng; đừng lưu lại.
 - Chỉ gửi token tới máy chủ của chính bạn.
@@ -85,7 +91,7 @@ Bạn không phải viết chính sách quyền riêng tư dài 10 trang. Không
 ## Checklist quyền riêng tư
 
 - [ ] Chỉ xin quyền thật sự cần. Mỗi quyền thừa là một lý do để người dùng bấm "Không".
-- [ ] README nói rõ tiện ích lưu gì và để làm gì.
+- [ ] Trang nói rõ tiện ích lưu gì và để làm gì.
 - [ ] Không cố nhận diện người dùng qua dấu vết trình duyệt.
 - [ ] Có máy chủ lưu dữ liệu riêng → xử lý sự kiện xóa dữ liệu.
 - [ ] Xử lý lỗi `denied` nhẹ nhàng, không làm phiền.

@@ -12,26 +12,26 @@ Bài này mở cửa phòng duyệt.
 
 ## Chặng 0: Được mời
 
-Sàn tiện ích đang **thử nghiệm kín**. Chúng tôi mời developer theo từng đợt, để mỗi bản gửi được chăm chút và quy trình được mài giũa trước khi mở rộng.
+Sàn tiện ích đang **mở theo lời mời**. Chúng tôi mời developer theo từng đợt, để mỗi bản gửi được chăm chút và quy trình được mài giũa trước khi mở rộng.
 
-Ai được mời trước? Người đã cho thấy tiện ích chạy được:
+Cách xin lời mời: nhắn Aivigo ở mục **Trợ giúp** trong app, kèm ý tưởng và email đăng nhập của bạn. Sẽ dễ hình dung hơn nếu bạn:
 
-- Repo công khai, README rõ ràng, `npm run dev` chạy ngay.
-- Đã đăng ở [Show and tell](https://github.com/orgs/aivigo-utilities/discussions/categories/show-and-tell) với ảnh chụp và một câu người dùng sẽ hỏi trợ lý.
+- Đã có bản chạy được trong khung giả lập của [app-sdk](https://github.com/aivigo-utilities/app-sdk).
+- Đã đăng ở [Show and tell](https://github.com/orgs/aivigo-utilities/discussions/categories/show-and-tell) với ảnh chụp và một câu nói tiện ích giúp được gì.
 - Hoặc đã nhận một việc trong [danh sách tiện ích đang cần](https://github.com/orgs/aivigo-utilities/discussions/2).
 
 Khi được mời, bạn đọc và đồng ý **chính sách developer** trước lần gửi đầu tiên.
 
 ## Chặng 1: Gửi bản
 
-Từ trang Developer của Aivigo, bạn gửi một trong hai dạng:
+Từ trang Developer của Aivigo, bạn gửi tiện ích. Hiện Aivigo nhận trang tĩnh; dạng có máy chủ là phần sắp có:
 
 | Dạng | Gửi gì | Hợp với |
 | --- | --- | --- |
 | **Trang tĩnh** | Thư mục gồm `aivigo-app.json` và các file trang | Ghi chú, máy tính, công cụ viết dùng AI |
-| **Có máy chủ** | Link repo và **một commit cụ thể** | Tiện ích lấy dữ liệu ngoài, có công cụ cho trợ lý |
+| **Có máy chủ** (sắp có) | Link repo và **một commit cụ thể** | Tiện ích lấy dữ liệu ngoài, có công cụ cho trợ lý |
 
-Vì sao là commit, không phải branch? Branch thay đổi; commit thì không. Aivigo lấy đúng commit đó, build, và chạy đúng thứ đã build. **Thứ được duyệt chính là thứ người dùng dùng**, không ai đổi được sau lưng người duyệt.
+Với trang tĩnh, Aivigo giữ và phục vụ đúng các file bạn đã gửi. Với tiện ích có máy chủ, bạn gửi commit chứ không gửi branch, vì branch thay đổi còn commit thì không. **Thứ được duyệt chính là thứ người dùng dùng**, không ai đổi được sau lưng người duyệt.
 
 ## Chặng 2: Quét tự động (vài giây)
 
@@ -43,7 +43,7 @@ Bản gửi được quét ngay ([9 thứ bộ quét tìm]({% post_url 2026-12-2
 
 **Bảng so quyền.** Bản này xin những quyền gì, gọi những host nào, có công cụ nào **mới** so với bản đang chạy? Một bản cập nhật "sửa lỗi giao diện" mà tự dưng xin thêm quyền gửi thông báo sẽ bị hỏi lại ngay.
 
-**Từng file code** ở đúng commit được gửi.
+**Từng file code** của đúng bản được gửi.
 
 **Nút "Mở thử".** Bản chưa phát hành chạy trong một giờ, ở một địa chỉ riêng không đoán được, với cùng lớp bảo vệ như bản thật. Dữ liệu lưu thử và AI mẫu không chạm tới người dùng nào. Người duyệt dùng tiện ích như một người dùng thật.
 
@@ -86,9 +86,9 @@ Có vấn đề? **Quay lại bản trước** trong một thao tác. Người d
 
 ## Mẹo để được duyệt nhanh
 
-1. **README trả lời trước câu hỏi của người duyệt:** làm gì, dữ liệu từ đâu, lưu gì, vì sao cần từng quyền.
+1. **Trả lời trước câu hỏi của người duyệt** trong ghi chú "có gì mới": làm gì, dữ liệu từ đâu, lưu gì, vì sao cần từng quyền.
 2. **Mỗi bản gửi làm một việc.** Bản "thêm tính năng X" dễ duyệt hơn bản "thêm X, sửa Y, đổi Z, nâng 12 thư viện".
 3. **Ghi chú thay đổi rõ ràng**, nhất là khi xin thêm quyền hay host.
 4. **Tự chạy khung giả lập ở cả 8 tổ hợp** sáng/tối × máy tính/điện thoại × trang/thẻ.
 
-Sẵn sàng? Bắt đầu từ [trang Bắt đầu](/bat-dau/), và đăng tiện ích của bạn ở [Show and tell](https://github.com/orgs/aivigo-utilities/discussions/categories/show-and-tell) để có mặt trong đợt mời tiếp theo.
+Sẵn sàng? Bắt đầu từ [trang Bắt đầu](/bat-dau/).

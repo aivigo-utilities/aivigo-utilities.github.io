@@ -4,6 +4,8 @@ title: "9 lý do bản gửi của bạn bị chặn (và cách sửa từng cá
 date: 2026-12-21 07:45:00 +0700
 ---
 
+> **Cập nhật 23/12/2026:** Aivigo đang nhận trang tĩnh trước, nên mục 6, 7 và 8 chỉ áp dụng cho tiện ích có máy chủ (sắp có). Script cuối bài đã sửa: bản cũ luôn báo "Sẵn sàng gửi" dù có lỗi.
+
 Bạn bấm gửi lúc 11 giờ đêm, đầy hào hứng. Ba giây sau: **"Bị chặn: phát hiện khóa bí mật trong `src/config.ts`"**.
 
 Đó là chiếc khóa API thử nghiệm bạn dán vào từ tuần trước rồi quên. Nó đã nằm trong lịch sử commit của repo công khai suốt 7 ngày.
@@ -64,17 +66,17 @@ document.getElementById('save').addEventListener('click', save);
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 ```
 
-**Cách sửa:** chép file thư viện vào `page/`, hoặc cài qua npm rồi phục vụ từ máy chủ của bạn.
+**Cách sửa:** chép file thư viện vào thư mục của tiện ích.
 
 **Vì sao:** thứ được duyệt phải đúng là thứ chạy. CDN đổi file một lần là tiện ích của bạn đổi theo mà không ai duyệt.
 
 ## 5. Gọi host không khai báo
 
 ```json
-"egress": ["api.met.no"]
+"csp": { "connect": ["api.example.com"] }
 ```
 
-Gọi tới host nào khác sẽ bị chặn khi chạy, và bộ quét báo trước nếu thấy trong code. Thêm host vào `egress`, chỉ HTTPS.
+Gọi tới host nào khác sẽ bị chặn khi chạy. Trang tĩnh khai host trong `csp.connect`; tiện ích có máy chủ khai trong `egress`. Chỉ HTTPS.
 
 ## 6. Thiếu `package-lock.json` hoặc thư viện không từ npm
 
@@ -85,7 +87,7 @@ git add package-lock.json
 
 Thư viện lấy từ link GitHub hay file tarball lạ cũng bị chặn. **Vì sao:** phải biết chính xác thư viện nào, phiên bản nào đang chạy.
 
-Bộ quét cũng để ý **script chạy khi cài thư viện** (`postinstall`). Đó là lý do mọi repo mẫu dùng `npm ci --ignore-scripts`.
+Bộ quét cũng để ý **script chạy khi cài thư viện** (`postinstall`). Vì vậy hãy cài bằng `npm ci --ignore-scripts`.
 
 ## 7. Thư viện có lỗ hổng mức cao
 
@@ -122,22 +124,28 @@ Mọi thứ trong Aivigo chỉ dùng **Credit Aivigo**. Link chuyển khoản, v
 
 ## Quét sạch chưa phải là được duyệt
 
-Bộ quét bắt lỗi kỹ thuật, nhưng không hiểu ý đồ. Sau khi quét sạch, **một người thật** đọc code ở đúng commit bạn gửi và dùng thử tiện ích. Aivigo chỉ chạy đúng commit đó, nên không ai đổi được code sau khi đã duyệt, kể cả bạn.
+Bộ quét bắt lỗi kỹ thuật, nhưng không hiểu ý đồ. Sau khi quét sạch, **một người thật** đọc đúng code bạn gửi và dùng thử tiện ích. Aivigo chỉ chạy đúng bản đã duyệt, nên không ai đổi được code sau khi đã duyệt, kể cả bạn.
 
 ## Tự quét trước khi gửi: script 30 giây
 
+Chạy trong thư mục của tiện ích:
+
 ```bash
 #!/bin/sh
-set -e
-echo "→ Lỗ hổng thư viện";  npm audit --audit-level=high
-echo "→ Lockfile";          test -f package-lock.json
-echo "→ Khóa trong lịch sử"; ! git log -p | grep -iqE "sk_live|api[_-]?key *[:=] *['\"][a-z0-9]{16,}"
-echo "→ Script inline";      ! grep -rqiE "<script>|onclick=|onload=" page/
-echo "→ eval";               ! grep -rqE "\beval\(|new Function\(" src/ page/
-echo "→ Dockerfile";         grep -q "^USER " Dockerfile
-echo "✓ Sẵn sàng gửi"
+bad=0
+find_bad() {  # tên lỗi, mẫu cần tìm
+  if grep -rniE --include='*.html' --include='*.js' --include='*.json' "$2" .; then
+    echo "✗ $1"; bad=1
+  fi
+}
+find_bad "Khóa bí mật"      "sk_live|avk_(test|live)_|api[_-]?key[\"' ]*[:=] *[\"'][A-Za-z0-9_-]{16,}"
+find_bad "Script inline"    "<script>|on(click|load|submit)=\""
+find_bad "Style inline"     "style=\"|<style"
+find_bad "Code từ trang khác" "<(script|link)[^>]*(src|href)=\"(https?:)?//"
+find_bad "eval"             "(^|[^A-Za-z_.])eval\(|new Function\("
+if [ "$bad" -eq 0 ]; then echo "✓ Không thấy lỗi thường gặp"; else exit 1; fi
 ```
 
-Lệnh `aivigo-app check` (sắp công khai) sẽ chạy đúng bộ quét của Aivigo trên máy bạn mà không lưu gì.
+Script này chỉ bắt lỗi hay gặp. Muốn chạy đúng bộ quét của Aivigo mà không lưu gì, dùng `aivigo-app check` trong [app-sdk](https://github.com/aivigo-utilities/app-sdk) (cần khóa test, tạo trên trang Developer sau lần gửi đầu).
 
 Bị chặn vì lý do không có trong bài này? Hỏi ở [Q&A trên Discussions](https://github.com/orgs/aivigo-utilities/discussions/3), dán nguyên thông báo lỗi.

@@ -4,6 +4,8 @@ title: "aivigo-app.json: 20 dòng quyết định tiện ích của bạn có đ
 date: 2026-12-21 06:30:00 +0700
 ---
 
+> **Cập nhật 23/12/2026:** Aivigo đang nhận **trang tĩnh** trước; tiện ích có máy chủ và công cụ cho trợ lý là phần **sắp có**. Trang tĩnh không khai `tools` và `egress`; muốn gọi API từ trang thì khai `csp.connect`. Xem [tham chiếu đầy đủ](/huong-dan/#4-tham-chiếu-aivigo-appjson).
+
 Hãy hình dung hai tiện ích thời tiết: code giống hệt nhau, giao diện đẹp như nhau. Một cái được trợ lý gọi mỗi khi ai đó hỏi về mưa; cái kia nằm im trên sàn.
 
 Khác biệt nằm ở **một câu mô tả** trong `aivigo-app.json`.
@@ -11,6 +13,8 @@ Khác biệt nằm ở **một câu mô tả** trong `aivigo-app.json`.
 File này là "giấy khai sinh" của tiện ích. Aivigo đọc nó để biết tiện ích tên gì, nằm ở nhóm nào, cho trợ lý những công cụ gì, được gọi tới đâu, và xin người dùng những quyền gì. Bài này đi qua từng trường, kèm những lỗi chúng tôi thấy nhiều nhất.
 
 ## File đầy đủ của Giá vàng
+
+Đây là một tiện ích có máy chủ, dùng gần hết các trường (địa chỉ hỗ trợ đã thay bằng ví dụ):
 
 ```json
 {
@@ -25,7 +29,7 @@ File này là "giấy khai sinh" của tiện ích. Aivigo đọc nó để bi�
   "icon": "coins",
   "developer": {
     "name": "Aivigo",
-    "support_url": "https://github.com/aivigo-utilities/gold-price/issues"
+    "support_url": "https://example.com/support"
   },
   "page": { "mobile": true },
   "tools": [
@@ -55,9 +59,9 @@ File này là "giấy khai sinh" của tiện ích. Aivigo đọc nó để bi�
 | `name`, `description` | Tên và mô tả hiện cho người dùng | Có cả `vi` và `en`. Viết cho người, không cho máy |
 | `category` | Nhóm trên trang Tiện ích | `finance`, `shopping`, `life`, `work`, `learning` |
 | `icon` | Biểu tượng | Chọn **tên** trong danh sách có sẵn |
-| `developer` | Người làm, nơi báo lỗi | `support_url` phải mở được |
+| `developer` | Người làm, nơi báo lỗi | Aivigo thay bằng thông tin bạn đăng ký. `support_url` phải mở được |
 
-**Vì sao không cho nộp icon riêng?** Vì file SVG có thể chứa mã chạy được. Một biểu tượng đẹp không đáng để mở ra một lỗ hổng.
+**Muốn dùng logo riêng?** Tải lên trong form đăng ký trên trang Developer: PNG, JPG hoặc WebP, vuông, từ 512 × 512, tối đa 1 MB. Không nhận SVG, vì file SVG có thể chứa mã chạy được.
 
 ## Phần trang
 
@@ -114,7 +118,7 @@ Tiện ích "Ghi chú nhanh" cần lưu dữ liệu và gọi AI, nên khai:
 | `storage` | Lưu dữ liệu theo từng người dùng |
 | `ai.user_quota` | Gọi AI, tính vào hạn mức của người dùng |
 | `profile.basic` | Biết tên hiển thị và ngôn ngữ |
-| `notify.send` | Gửi thông báo trong Aivigo (tối đa 5 tin mỗi ngày, người dùng tắt được) |
+| `notify.send` (sắp có) | Gửi thông báo trong Aivigo (tối đa 5 tin mỗi ngày, người dùng tắt được) |
 
 Mỗi quyền hiện trong hộp thoại người dùng phải bấm đồng ý. Bản mới xin thêm quyền thì người dùng được hỏi lại. **Xin ít quyền là cách đơn giản nhất để được nhiều người cài.**
 
@@ -125,7 +129,7 @@ Mỗi quyền hiện trong hộp thoại người dùng phải bấm đồng ý.
 - [ ] `name` và `description` có tiếng Việt tự nhiên.
 - [ ] Mỗi công cụ có mô tả nói rõ *khi nào nên dùng*.
 - [ ] Tham số dùng `enum` khi được, có mặc định hợp lý.
-- [ ] `egress` chỉ gồm host thật sự cần.
+- [ ] `csp.connect` (hoặc `egress`) chỉ gồm host thật sự cần.
 - [ ] `scopes` chỉ gồm quyền thật sự cần.
 
 Có thắc mắc về trường nào? Hỏi ngay ở [Q&A](https://github.com/orgs/aivigo-utilities/discussions/categories/q-a).

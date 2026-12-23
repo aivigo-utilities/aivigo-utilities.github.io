@@ -33,7 +33,7 @@ const context = await aivigo.getContext();
 | --- | --- | --- |
 | `theme` | `light`, `dark` | Đổi màu |
 | `language` | `vi`, `en` | Đổi chữ |
-| `platform` | `web` trên trình duyệt, giá trị khác trên app di động | Tinh chỉnh nhỏ theo nền tảng |
+| `platform` | `web`, `mobile` | Tinh chỉnh nhỏ theo nền tảng |
 | `view` | `page`, `card` | Toàn trang hay thẻ trong chat |
 
 Người dùng có thể đổi giao diện hay ngôn ngữ khi trang đang mở, nên hãy lắng nghe:
@@ -122,14 +122,14 @@ try {
 }
 ```
 
-Mẹo: khi chạy ngoài Aivigo (mở thẳng file HTML), bridge báo lỗi `no_host`. Dùng khung giả lập `npm run dev` để luôn có Aivigo giả bên cạnh.
+Mẹo: khi chạy ngoài Aivigo (mở thẳng file HTML), bridge báo lỗi `no_host`. Dùng khung giả lập (`aivigo-app dev`, trong [app-sdk](https://github.com/aivigo-utilities/app-sdk)) để luôn có Aivigo giả bên cạnh.
 
 ## Những gì trang không làm được, và vì sao
 
 Trang tiện ích chạy trong khung riêng với quy tắc bảo mật chặt:
 
 - ❌ Script viết thẳng trong HTML (`<script>…</script>`, `onclick="…"`) → viết trong file `.js`.
-- ❌ Script, font, ảnh từ trang khác → đưa vào repo.
+- ❌ Script, font, ảnh từ trang khác → đưa vào thư mục của tiện ích.
 - ❌ `eval`, `new Function`, worker → viết lại.
 - ❌ Điều hướng trang Aivigo bên ngoài → dùng `openChat` hoặc link mở tab mới.
 
@@ -137,6 +137,6 @@ Nghe gò bó, nhưng chính những quy tắc này giúp người dùng yên tâ
 
 ## Thử ngay
 
-Trong khung giả lập, đổi lần lượt **Giao diện → Tối**, **Chiều rộng → Điện thoại**, **Nơi mở → Thẻ trong chat**. Nếu trang của bạn vẫn đẹp ở cả 8 tổ hợp, bạn đã vượt qua một nửa danh sách kiểm của người duyệt.
+Trong khung giả lập, đổi lần lượt **Giao diện → Tối**, **Màn hình → Điện thoại 375px**, **Nơi mở → Thẻ trong chat**. Nếu trang của bạn vẫn đẹp ở cả 8 tổ hợp, bạn đã vượt qua một nửa danh sách kiểm của người duyệt.
 
 *Bài tiếp theo: một tiện ích không cần máy chủ mà vẫn có AI và lưu trữ.*
